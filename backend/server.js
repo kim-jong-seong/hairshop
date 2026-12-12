@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const sqlite3 = require('sqlite3').verbose();
 const { open } = require('sqlite');
 const path = require('path');
@@ -15,7 +16,11 @@ const { updateBackupSchedule, runBackupNow } = require(path.join(__dirname, 'ema
 const app = express();
 
 // 미들웨어
+app.use(compression());
 app.use(express.json());
+// static/ 아래 파일은 이름에 빌드 해시가 붙어 내용이 바뀌면 이름도 바뀐다 → 1년 캐시해도 안전
+app.use('/static', express.static(path.join(__dirname, '../frontend/static'), { immutable: true, maxAge: '1y' }));
+// index.html 등 나머지는 매번 재검증 (새 배포가 바로 반영되도록)
 app.use(express.static(path.join(__dirname, '../frontend')));
 
 // DB 연결
